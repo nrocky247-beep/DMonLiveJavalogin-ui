@@ -1,0 +1,25 @@
+# Fichiers compilés Java
+*.class
+*.jar
+*.war
+*.ear
+
+# Données et journaux locaux (ANPR)
+detections.log
+detections-store.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.venv/
+venv/
+.env
+
+# Éditeurs / IDE
+.vscode/
+.idea/
+*.iml
+
+# Système Windows
+Thumbs.db
+Desktop.ini
