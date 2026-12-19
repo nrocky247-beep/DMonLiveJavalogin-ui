@@ -3,667 +3,124 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Automatic Number Plate Recognition System</title>
+  <title>Plate Recognition System</title>
   <style>
-    * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { margin: 0; padding: 20px; background: #0f3b78; color: #ffffff; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
-    .topbar h1 { margin: 0; font-size: 22px; }
-    .badge { background: #136f53; padding: 6px 14px; border-radius: 20px; font-size: 13px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
-    .card { background: #1d63b8; border-radius: 10px; padding: 18px; }
-    .card-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
-    .card h2 { margin: 0; font-size: 17px; }
-    .actions-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .filter-tabs { display: flex; gap: 6px; background: #154e94; padding: 4px; border-radius: 6px; }
-    .tab-btn { background: transparent; color: #c7e0ff; border: none; padding: 6px 12px; border-radius: 4px; font-size: 13px; cursor: pointer; }
-    .tab-btn.active { background: #42b5f5; color: #072347; font-weight: bold; }
-    .form-row { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
-    input[type="text"], input[type="file"], select {
-      padding: 9px 12px; border-radius: 6px; border: none; font-size: 14px;
+    body {
+      font-family: Arial, sans-serif;
+      background: #0b5ed7;
+      color: #fff;
+      margin: 0;
+      padding: 20px;
     }
-    input[type="text"] { flex: 1; min-width: 180px; background: #2c78d4; color: #fff; }
-    input[type="text"]::placeholder { color: #dceaff; }
-    select { background: #154e94; color: #fff; }
+    .card {
+      background: #146ef5;
+      border-radius: 10px;
+      padding: 16px;
+      max-width: 960px;
+      margin: 0 auto 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .box {
+      background: #0d54bd;
+      padding: 12px;
+      border-radius: 8px;
+    }
     button {
-      background: #42b5f5; color: #072347; border: none; padding: 9px 16px;
-      border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px;
+      background: #ffc107;
+      color: #111;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
     }
-    button:hover:not(:disabled) { background: #67c5f8; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-secondary {
-      background: #154e94; color: #ffffff; border: 1px solid rgba(255,255,255,0.25);
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
-    .btn-secondary:hover:not(:disabled) { background: #1c5fb0; }
-    .btn-exit {
-      background: #e67e22; color: #ffffff; padding: 9px 16px; font-size: 14px;
+    input, select {
+      padding: 8px;
+      border-radius: 6px;
+      border: none;
     }
-    .btn-exit:hover:not(:disabled) { background: #d35400; }
-    .btn-danger {
-      background: #c0392b; color: #ffffff; padding: 9px 14px; font-size: 13px;
-    }
-    .btn-danger:hover:not(:disabled) { background: #a93226; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; }
-    .hint { font-size: 12px; color: #dceaff; margin: 6px 0 0; }
-    .plate-box {
-      border: 2px solid #28d17c; border-radius: 8px; padding: 14px;
-      text-align: center; background: #12488a; min-height: 76px;
-      display: flex; flex-direction: column; justify-content: center; margin-bottom: 12px;
-    }
-    .plate-box img { max-height: 110px; max-width: 100%; margin: 0 auto; border-radius: 4px; }
-    .sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .mini-box { background: #154e94; border-radius: 8px; padding: 10px; text-align: center; }
-    .mini-box small { display: block; color: #c7e0ff; margin-bottom: 4px; }
-    .mini-box strong { font-size: 16px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; background: #16529c; border-radius: 8px; overflow: hidden; }
-    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.12); font-size: 14px; }
-    th { background: #11417c; }
-    .checkbox-col { width: 44px; text-align: center; }
-    @media (max-width: 768px) { .grid, .sub-grid { grid-template-columns: 1fr; } }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body>
-  <div class="topbar">
-    <h1>Automatic Number Plate Recognition System</h1>
-    <div class="badge" id="cameraBadge">● Camera ONLINE</div>
-  </div>
-
-  <div class="grid">
-    <div class="card">
-      <div class="card-header">
-        <h2>Scanner automatique (Caméra / Photo)</h2>
-      </div>
-      <div class="form-row">
-        <input type="file" id="imageInput" accept="image/*" />
-        <button type="button" id="cameraBtn" class="btn-secondary">Caméra live</button>
-      </div>
-      <video id="cameraPreview" autoplay muted playsinline style="width:100%;max-height:160px;border-radius:6px;display:none;margin-bottom:10px;"></video>
-      <div class="form-row">
-        <select id="roiSelect" title="Zone de découpage de la plaque">
-          <option value="CENTER">Zone : Bande centrale (recommandé)</option>
-          <option value="LOWER">Zone : Bas de l'écran</option>
-          <option value="FULL">Zone : Image complète</option>
-        </select>
-        <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
-          <input type="checkbox" id="autoSendToggle" checked />
-          Envoi auto (anti-doublon 30s)
-        </label>
-      </div>
-      <div class="form-row">
-        <input type="text" id="plateInput" placeholder="Numéro de plaque (auto ou manuel)" />
-        <select id="typeSelect">
-          <option value="AUTO">Auto (Entrée / Sortie)</option>
-          <option value="ENTREE">Entrée</option>
-          <option value="SORTIE">Sortie</option>
-        </select>
-        <button type="button" id="analyzeBtn">Valider / Envoyer</button>
-      </div>
-      <p class="hint">La caméra démarre automatiquement si autorisée. En mode auto : 2 lectures identiques déclenchent l'envoi.</p>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <h2>Detected Number Plate (ROI)</h2>
-      </div>
-      <div class="plate-box" id="platePreview">Aucune plaque découpée pour l'instant</div>
-      <div class="sub-grid">
-        <div class="mini-box">
-          <small>Recognised Text</small>
-          <strong id="recognisedText">—</strong>
-        </div>
-        <div class="mini-box">
-          <small>Vehicle Status</small>
-          <strong id="vehicleStatus">Standby</strong>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div class="card">
-    <div class="card-header">
-      <h2 id="tableTitle">Recent Detections (Actifs)</h2>
-      <div class="actions-group">
-        <div class="filter-tabs" id="filterTabs">
-          <button type="button" class="tab-btn active" data-filter="TOUT">Tous</button>
-          <button type="button" class="tab-btn" data-filter="ENTREE">En cours (Entrées)</button>
-          <button type="button" class="tab-btn" data-filter="SORTIE">Sorties</button>
-        </div>
-        <button type="button" class="btn-exit" id="exitSelectedBtn">Sortir les sélectionnés</button>
-        <button type="button" class="btn-danger" id="deleteSelectedBtn">Supprimer sélection</button>
-        <button type="button" class="btn-secondary" id="toggleArchiveBtn">Voir la corbeille</button>
+    <h2>Plate Recognition System</h2>
+    <div>
+      <input type="text" id="plateInput" placeholder="Plaque (ex: 6001 TCF)" />
+      <select id="directionSelect">
+        <option value="ENTREE">Entrée</option>
+        <option value="SORTIE">Sortie</option>
+      </select>
+      <button id="validateBtn" type="button">Valider / Envoyer</button>
+    </div>
+
+    <div class="grid">
+      <div class="box">
+        <div>Recognised Text</div>
+        <strong id="plateText">-</strong>
+      </div>
+      <div class="box">
+        <div>Vehicle Status</div>
+        <strong id="vehicleStatus">En attente</strong>
       </div>
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th class="checkbox-col"><input type="checkbox" id="selectAll" title="Tout sélectionner" /></th>
-          <th>#</th>
-          <th>Plate Number</th>
-          <th>Entrée</th>
-          <th>Sortie</th>
-          <th>Status</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-      <tbody id="detectionsBody">
-        <tr><td colspan="7">Aucune détection enregistrée</td></tr>
-      </tbody>
-    </table>
   </div>
 
   <script>
-    const API_URL = "http://localhost:8080/api/detections";
-    const COOLDOWN_MS = 30000;
+    const API_BASE_URL =
+      window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+        ? "http://localhost:8080"
+        : "https://dmonlivejavalogin-ui-1.onrender.com";
 
-    let showingArchive = false;
-    let currentFilter = "TOUT";
-    let scanTimer = null;
-    let scanWorker = null;
-    let liveStream = null;
-    let cameraActive = false;
-
-    let candidatePlate = "";
-    let candidateCount = 0;
-    const recentSent = new Map();
-
-    const imageInput = document.getElementById("imageInput");
-    const cameraBtn = document.getElementById("cameraBtn");
-    const cameraBadge = document.getElementById("cameraBadge");
-    const cameraPreview = document.getElementById("cameraPreview");
-    const roiSelect = document.getElementById("roiSelect");
-    const autoSendToggle = document.getElementById("autoSendToggle");
-    const plateInput = document.getElementById("plateInput");
-    const typeSelect = document.getElementById("typeSelect");
-    const analyzeBtn = document.getElementById("analyzeBtn");
-    const toggleArchiveBtn = document.getElementById("toggleArchiveBtn");
-    const exitSelectedBtn = document.getElementById("exitSelectedBtn");
-    const deleteSelectedBtn = document.getElementById("deleteSelectedBtn");
-    const selectAll = document.getElementById("selectAll");
-    const tableTitle = document.getElementById("tableTitle");
-    const platePreview = document.getElementById("platePreview");
-    const recognisedText = document.getElementById("recognisedText");
-    const vehicleStatus = document.getElementById("vehicleStatus");
-    const detectionsBody = document.getElementById("detectionsBody");
-    const filterTabs = document.getElementById("filterTabs");
-    const tabButtons = document.querySelectorAll(".tab-btn");
-
-    function escapeAttr(value) {
-      return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/"/g, "&quot;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-    }
-
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-    }
-
-    function nettoyerPlaque(raw) {
-      return String(raw || "")
-        .replace(/[^A-Za-z0-9 ]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim()
-        .toUpperCase()
-        .slice(0, 18);
-    }
-
-    function getRoiRect(w, h) {
-      const mode = roiSelect.value;
-      if (mode === "FULL") return { sx: 0, sy: 0, sw: w, sh: h };
-      if (mode === "LOWER") {
-        return {
-          sx: Math.round(w * 0.12),
-          sy: Math.round(h * 0.55),
-          sw: Math.round(w * 0.76),
-          sh: Math.round(h * 0.30)
-        };
-      }
-      return {
-        sx: Math.round(w * 0.12),
-        sy: Math.round(h * 0.35),
-        sw: Math.round(w * 0.76),
-        sh: Math.round(h * 0.32)
-      };
-    }
-
-    function extraireRoiDataUrl(sourceEl, srcW, srcH) {
-      const { sx, sy, sw, sh } = getRoiRect(srcW, srcH);
-      const canvas = document.createElement("canvas");
-      const targetW = Math.min(1000, Math.max(500, sw));
-      const targetH = Math.max(120, Math.round(targetW * (sh / Math.max(1, sw))));
-      canvas.width = targetW;
-      canvas.height = targetH;
-
-      const ctx = canvas.getContext("2d");
-      ctx.filter = "grayscale(100%) contrast(195%) brightness(112%)";
-      ctx.drawImage(sourceEl, sx, sy, sw, sh, 0, 0, targetW, targetH);
-      return canvas.toDataURL("image/png");
-    }
-
-    function chargerImageDepuisFichier(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function arreterCamera(statusLabel = "Standby") {
-      if (scanTimer) {
-        clearInterval(scanTimer);
-        scanTimer = null;
-      }
-      if (scanWorker) {
-        try { await scanWorker.terminate(); } catch (_) {}
-        scanWorker = null;
-      }
-      if (liveStream) {
-        liveStream.getTracks().forEach((t) => t.stop());
-        liveStream = null;
-      }
-      cameraActive = false;
-      candidatePlate = "";
-      candidateCount = 0;
-      cameraBtn.textContent = "Caméra live";
-      cameraBadge.textContent = "● Camera STANDBY";
-      if (statusLabel) vehicleStatus.textContent = statusLabel;
-    }
-
-    function peutEnvoyerAuto(plate) {
-      const now = Date.now();
-      for (const [k, ts] of recentSent.entries()) {
-        if (now - ts > COOLDOWN_MS) recentSent.delete(k);
-      }
-      const last = recentSent.get(plate);
-      return !last || (now - last) >= COOLDOWN_MS;
-    }
-
-    async function traiterLectureAuto(plate) {
-      if (!plate) return;
-      plateInput.value = plate;
-      recognisedText.textContent = plate;
-
-      if (!autoSendToggle.checked) {
-        vehicleStatus.textContent = "Détecté (envoi manuel)";
-        return;
-      }
-
-      if (plate === candidatePlate) {
-        candidateCount += 1;
-      } else {
-        candidatePlate = plate;
-        candidateCount = 1;
-      }
-
-      if (candidateCount < 2) {
-        vehicleStatus.textContent = `Lecture 1/2 (${plate})`;
-        return;
-      }
-
-      if (!peutEnvoyerAuto(plate)) {
-        vehicleStatus.textContent = "Déjà envoyé (<30s)";
-        return;
-      }
-
-      recentSent.set(plate, Date.now());
-      candidateCount = 0;
-      vehicleStatus.textContent = "Envoi auto...";
-      await enregistrerDetection(plate, typeSelect.value === "SORTIE" ? "SORTIE" : "ENTREE", "Valid", true);
-    }
-
-    async function demarrerCameraAuto(silentIfBlocked = false) {
-      if (cameraActive) {
-        await arreterCamera("Caméra arrêtée");
-        return;
-      }
-      await arreterCamera("");
-      cameraBtn.disabled = true;
-      vehicleStatus.textContent = "Ouverture caméra...";
-
-      try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          throw new Error("getUserMedia indisponible");
-        }
-        liveStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment" },
-          audio: false
-        });
-        cameraPreview.srcObject = liveStream;
-        cameraPreview.style.display = "block";
-        await cameraPreview.play();
-        cameraActive = true;
-        cameraBtn.textContent = "Arrêter caméra";
-        cameraBadge.textContent = "● Live SCAN";
-
-        if (typeof Tesseract === "undefined") {
-          vehicleStatus.textContent = "Caméra active (OCR hors ligne)";
-          return;
-        }
-
-        scanWorker = await Tesseract.createWorker("eng");
-        await scanWorker.setParameters({
-          tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 "
-        });
-        vehicleStatus.textContent = "Scan auto actif";
-
-        let busy = false;
-        scanTimer = setInterval(async () => {
-          if (busy || !scanWorker || !cameraActive) return;
-          const w = cameraPreview.videoWidth || 0;
-          const h = cameraPreview.videoHeight || 0;
-          if (!w || !h) return;
-
-          busy = true;
-          try {
-            const roiUrl = extraireRoiDataUrl(cameraPreview, w, h);
-            platePreview.innerHTML = `<img src="${roiUrl}" alt="ROI plaque" />`;
-            const { data } = await scanWorker.recognize(roiUrl);
-            const plate = nettoyerPlaque(data.text);
-            if (plate) {
-              await traiterLectureAuto(plate);
-            }
-          } catch (err) {
-            console.warn("Erreur frame caméra :", err);
-          } finally {
-            busy = false;
-          }
-        }, 1800);
-      } catch (err) {
-        console.warn("Caméra indisponible ou bloquée :", err);
-        cameraBadge.textContent = "● Camera STANDBY";
-        vehicleStatus.textContent = silentIfBlocked
-          ? "Clique sur Caméra live ou choisis une photo"
-          : "Caméra indisponible — choisis une photo";
-      } finally {
-        cameraBtn.disabled = false;
-      }
-    }
-
-    plateInput.addEventListener("input", () => {
-      const val = plateInput.value.trim().toUpperCase();
-      recognisedText.textContent = val || "—";
-    });
-
-    imageInput.addEventListener("change", async () => {
-      const file = imageInput.files[0];
-      if (!file) return;
-
-      await arreterCamera("");
-      analyzeBtn.disabled = true;
-      recognisedText.textContent = "Lecture OCR...";
-      vehicleStatus.textContent = "Scan photo";
-
-      let worker = null;
-      try {
-        const img = await chargerImageDepuisFichier(file);
-        const roiUrl = extraireRoiDataUrl(img, img.naturalWidth || 800, img.naturalHeight || 400);
-        platePreview.innerHTML = `<img src="${roiUrl}" alt="ROI plaque" />`;
-
-        if (typeof Tesseract === "undefined") throw new Error("OCR hors ligne");
-
-        worker = await Tesseract.createWorker("eng");
-        await worker.setParameters({ tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 " });
-        const { data } = await worker.recognize(roiUrl);
-
-        const rawPlate = nettoyerPlaque(data.text);
-        if (rawPlate) {
-          plateInput.value = rawPlate;
-          recognisedText.textContent = rawPlate;
-          vehicleStatus.textContent = "Prêt à valider";
-        } else {
-          const fallback = plateInput.value.trim().toUpperCase();
-          if (fallback) plateInput.value = fallback;
-          recognisedText.textContent = fallback || "Non détecté";
-          vehicleStatus.textContent = "Corrige ou saisis à la main";
-          plateInput.focus();
-        }
-      } catch (err) {
-        const fallback = plateInput.value.trim().toUpperCase();
-        if (fallback) plateInput.value = fallback;
-        recognisedText.textContent = fallback || "Saisie manuelle";
-        vehicleStatus.textContent = "Hors ligne — saisie manuelle";
-        plateInput.focus();
-      } finally {
-        if (worker) {
-          try { await worker.terminate(); } catch (_) {}
-        }
-        analyzeBtn.disabled = false;
-      }
-    });
-
-    cameraBtn.addEventListener("click", () => demarrerCameraAuto(false));
-
-    async function chargerDetections() {
-      try {
-        const url = showingArchive ? `${API_URL}?archive=true` : API_URL;
-        const res = await fetch(url, { method: "GET" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        filtrerEtAfficher(data);
-      } catch (err) {
-        console.error("Erreur GET /api/detections :", err);
-      }
-    }
-
-    async function enregistrerDetection(plate, type = "AUTO", status = "Valid", isAuto = false) {
-      if (!isAuto) analyzeBtn.disabled = true;
-      try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ plate, type, status, source: isAuto ? "AUTO_SCAN" : "MANUAL" })
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const saved = await res.json();
-
-        recognisedText.textContent = saved.plate || plate;
-        vehicleStatus.textContent = isAuto ? "Auto enregistré" : (saved.status || "Vehicle Detected");
-
-        if (showingArchive) {
-          showingArchive = false;
-          majBoutonVue();
-        }
-        await chargerDetections();
-      } catch (err) {
-        console.error("Erreur POST /api/detections :", err);
-        vehicleStatus.textContent = "Erreur connexion serveur";
-      } finally {
-        if (!isAuto) analyzeBtn.disabled = false;
-      }
-    }
-
-    async function marquerSortie(plate) {
-      const res = await fetch(API_URL, {
+    async function enregistrerDetection(payload) {
+      const response = await fetch(`${API_BASE_URL}/api/detections`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plate, type: "SORTIE", action: "EXIT", status: "Sorti" })
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-    }
 
-    async function supprimerDetection(plate, permanent = false) {
-      const query = permanent ? "?permanent=true" : "";
-      const res = await fetch(`${API_URL}${query}`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plate, permanent })
-      });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-    }
-
-    async function sortirSelectionnes() {
-      const checkboxes = Array.from(document.querySelectorAll(".select-plate:checked"));
-      if (checkboxes.length === 0) {
-        alert("Veuillez cocher au moins un véhicule à faire sortir.");
-        return;
+      if (!response.ok) {
+        const errorText = await response.text().catch(() => "");
+        throw new Error(`HTTP ${response.status}: ${errorText}`);
       }
-      exitSelectedBtn.disabled = true;
-      const plates = checkboxes.map((cb) => cb.getAttribute("data-plate")).filter(Boolean);
+
+      return response.json();
+    }
+
+    document.getElementById("validateBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("validateBtn");
+      const statusEl = document.getElementById("vehicleStatus");
+      const textEl = document.getElementById("plateText");
+      const plate = document.getElementById("plateInput").value.trim() || "6001 TCF";
+      const direction = document.getElementById("directionSelect").value;
+
+      btn.disabled = true;
+      statusEl.textContent = "Envoi en cours...";
+
       try {
-        await Promise.allSettled(plates.map((plate) => marquerSortie(plate)));
-        showingArchive = false;
-        currentFilter = "SORTIE";
-        tabButtons.forEach((b) => b.classList.toggle("active", b.getAttribute("data-filter") === "SORTIE"));
-        majBoutonVue();
-      } finally {
-        await chargerDetections();
-        exitSelectedBtn.disabled = false;
-      }
-    }
-
-    async function supprimerSelectionnes() {
-      const checkboxes = Array.from(document.querySelectorAll(".select-plate:checked"));
-      if (checkboxes.length === 0) {
-        alert("Veuillez cocher au moins une plaque à supprimer.");
-        return;
-      }
-      const plates = checkboxes.map((cb) => cb.getAttribute("data-plate")).filter(Boolean);
-      const msg = showingArchive
-        ? `Supprimer définitivement ${plates.length} plaque(s) de la corbeille ?`
-        : `Envoyer ${plates.length} plaque(s) vers la corbeille ?`;
-      if (!confirm(msg)) return;
-
-      deleteSelectedBtn.disabled = true;
-      try {
-        await Promise.allSettled(plates.map((plate) => supprimerDetection(plate, showingArchive)));
-      } finally {
-        await chargerDetections();
-        deleteSelectedBtn.disabled = false;
-      }
-    }
-
-    function majBoutonVue() {
-      if (showingArchive) {
-        tableTitle.textContent = "Corbeille / Historique archivé (Purge auto 48h)";
-        toggleArchiveBtn.textContent = "Retour aux détections actives";
-        exitSelectedBtn.style.display = "none";
-        deleteSelectedBtn.textContent = "Supprimer définitivement";
-        filterTabs.style.display = "none";
-      } else {
-        tableTitle.textContent =
-          currentFilter === "ENTREE" ? "En cours (Entrées)" :
-          currentFilter === "SORTIE" ? "Sorties enregistrées" :
-          "Recent Detections (Actifs)";
-        toggleArchiveBtn.textContent = "Voir la corbeille";
-        exitSelectedBtn.style.display = currentFilter === "SORTIE" ? "none" : "inline-block";
-        deleteSelectedBtn.textContent = "Supprimer sélection";
-        filterTabs.style.display = "flex";
-      }
-    }
-
-    function filtrerEtAfficher(liste) {
-      if (!Array.isArray(liste)) {
-        rendreTableau([]);
-        return;
-      }
-      const filtree = showingArchive
-        ? liste
-        : liste.filter((item) => {
-            const hasExit = Boolean(item.exitTime && item.exitTime !== "-");
-            if (currentFilter === "ENTREE") return !hasExit;
-            if (currentFilter === "SORTIE") return hasExit;
-            return true;
-          });
-      rendreTableau(filtree);
-    }
-
-    function rendreTableau(liste) {
-      selectAll.checked = false;
-      if (!Array.isArray(liste) || liste.length === 0) {
-        const msg = showingArchive
-          ? "Aucune plaque dans la corbeille"
-          : "Aucune détection trouvée pour ce filtre";
-        detectionsBody.innerHTML = `<tr><td colspan="7">${msg}</td></tr>`;
-        return;
-      }
-
-      detectionsBody.innerHTML = liste.map((item, idx) => {
-        const rawPlate = item.plate || "";
-        const actionLabel = showingArchive ? "Supprimer déf." : "Supprimer";
-        return `
-          <tr>
-            <td class="checkbox-col">
-              <input type="checkbox" class="select-plate" data-plate="${escapeAttr(rawPlate)}" />
-            </td>
-            <td>${idx + 1}</td>
-            <td>${escapeHtml(rawPlate || "-")}</td>
-            <td>${escapeHtml(item.entryTime || "-")}</td>
-            <td>${escapeHtml(item.exitTime || "-")}</td>
-            <td>✓ ${escapeHtml(item.status || "Valid")}</td>
-            <td>
-              <button type="button" class="btn-danger btn-sm delete-row-btn" data-plate="${escapeAttr(rawPlate)}">${actionLabel}</button>
-            </td>
-          </tr>
-        `;
-      }).join("");
-
-      document.querySelectorAll(".delete-row-btn").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const plate = btn.getAttribute("data-plate");
-          if (!plate) return;
-          const msg = showingArchive
-            ? `Supprimer définitivement la plaque ${plate} ?`
-            : `Envoyer la plaque ${plate} vers la corbeille ?`;
-          if (!confirm(msg)) return;
-          btn.disabled = true;
-          try {
-            await supprimerDetection(plate, showingArchive);
-          } finally {
-            await chargerDetections();
-          }
+        const data = await enregistrerDetection({
+          plate,
+          direction,
+          timestamp: new Date().toISOString(),
         });
-      });
-    }
-
-    tabButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        tabButtons.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentFilter = btn.getAttribute("data-filter");
-        majBoutonVue();
-        chargerDetections();
-      });
-    });
-
-    selectAll.addEventListener("change", (e) => {
-      const checkboxes = document.querySelectorAll(".select-plate:not(:disabled)");
-      checkboxes.forEach((cb) => { cb.checked = e.target.checked; });
-    });
-
-    exitSelectedBtn.addEventListener("click", sortirSelectionnes);
-    deleteSelectedBtn.addEventListener("click", supprimerSelectionnes);
-
-    toggleArchiveBtn.addEventListener("click", () => {
-      showingArchive = !showingArchive;
-      majBoutonVue();
-      chargerDetections();
-    });
-
-    analyzeBtn.addEventListener("click", () => {
-      const plaque = plateInput.value.trim().toUpperCase();
-      if (!plaque) {
-        alert("Veuillez saisir ou vérifier le numéro de plaque.");
-        return;
+        textEl.textContent = data.plate || plate;
+        statusEl.textContent = data.status || "Validé";
+      } catch (err) {
+        statusEl.textContent = "Erreur connexion serveur";
+        console.error(err);
+      } finally {
+        btn.disabled = false;
       }
-      recentSent.set(plaque, Date.now());
-      enregistrerDetection(plaque, typeSelect.value, "Valid", false);
-    });
-
-    window.addEventListener("DOMContentLoaded", async () => {
-      majBoutonVue();
-      await chargerDetections();
-      await demarrerCameraAuto(true);
     });
   </script>
 </body>
